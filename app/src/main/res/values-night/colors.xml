@@ -1,0 +1,10 @@
+<resources>
+    <color name="accent">#91B1FF</color>
+    <color name="page">#10141B</color>
+    <color name="surface">#1A2230</color>
+    <color name="border">#3B4658</color>
+    <color name="text">#EDF2FF</color>
+    <color name="muted">#A6B5CA</color>
+    <color name="danger">#FF9AA1</color>
+    <bool name="light">false</bool>
+</resources>

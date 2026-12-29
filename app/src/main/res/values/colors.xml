@@ -1,0 +1,11 @@
+<resources>
+    <color name="accent">#285BDA</color>
+    <color name="button">#285BDA</color>
+    <color name="page">#F6F8FD</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="border">#D4DBE9</color>
+    <color name="text">#101B33</color>
+    <color name="muted">#576784</color>
+    <color name="danger">#B3293D</color>
+    <bool name="light">true</bool>
+</resources>

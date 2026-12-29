@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'dev.dsh.mobile'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'dev.dsh.mobile'
+        minSdk 28
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    def credentials = rootProject.file('.signing/password')
+    if (credentials.isFile()) {
+        signingConfigs {
+            local {
+                storeFile rootProject.file('.signing/dsh.p12')
+                storePassword credentials.text.trim()
+                keyAlias 'dsh'
+                keyPassword storePassword
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.local
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
