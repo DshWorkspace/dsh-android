@@ -291,10 +291,13 @@ class MainActivity : Activity() {
             showManager()
             return
         }
-        page?.dismissOverlay { handled ->
-            if (!handled && page === web && manager.visibility != View.VISIBLE) {
-                if (page.canGoBack()) page.goBack() else showManager()
-            }
+        page ?: return
+        val requestedUrl = page.url
+        page.dispatchBackRequest { handled ->
+            // 网页回执异步返回，不能让旧请求后退新连接或已跳转的页面。
+            if (handled || page !== web || manager.visibility == View.VISIBLE ||
+                progress.visibility == View.VISIBLE || page.url != requestedUrl) return@dispatchBackRequest
+            if (page.canGoBack()) page.goBack() else showManager()
         }
     }
 
