@@ -117,10 +117,8 @@ class MainActivity : Activity() {
             }
         }
         findViewById<Button>(R.id.reload).setOnClickListener {
-            confirm(R.string.refresh, getString(R.string.switch_info, current?.origin), R.string.refresh) {
-                resumePage()
-                web?.reload()
-            }
+            confirm(R.string.refresh, getString(R.string.refresh_info, current?.origin),
+                R.string.refresh, ::forceRefresh)
         }
         findViewById<Button>(R.id.clear).setOnClickListener {
             confirm(R.string.forget, getString(R.string.clear_warning), R.string.clear, ::forget)
@@ -197,6 +195,15 @@ class MainActivity : Activity() {
         web?.requestFocus()
     }
 
+    /** 只清资源缓存，沿用当前页面的地址与登录数据。 */
+    private fun forceRefresh() {
+        val page = web ?: return
+        resumePage()
+        page.clearCache(true)
+        page.settings.cacheMode = WebSettings.LOAD_NO_CACHE
+        page.reload()
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun load(target: Endpoint) {
         releasePage()
@@ -218,7 +225,11 @@ class MainActivity : Activity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(page, false)
         page.webChromeClient = attachments
         page.webViewClient = SessionClient(checkNotNull(current), ::openExternal, ::failure) {
-            if (web == it) preferences.edit().putString("home", current?.home).apply()
+            if (web == it) {
+                // 只在强制刷新期间绕过缓存，后续请求沿用默认策略。
+                it.settings.cacheMode = WebSettings.LOAD_DEFAULT
+                preferences.edit().putString("home", current?.home).apply()
+            }
         }
         container.addView(page)
         resumePage()

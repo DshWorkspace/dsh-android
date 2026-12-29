@@ -9,7 +9,8 @@
     <string name="paste">粘贴</string>
     <string name="help">首次连接可以在电脑上批准配对。进入会话后，按系统返回键可打开连接管理。</string>
     <string name="resume">回到会话</string>
-    <string name="refresh">重新加载</string>
+    <string name="refresh">强制刷新</string>
+    <string name="refresh_info">将清除本应用的网页资源缓存，重新加载 %1$s 的当前页面。登录信息和网页本地数据会保留。请先保存草稿并处理未发送的附件。</string>
     <string name="forget">清除登录数据</string>
     <string name="clear_warning">将移除本应用的连接记录、所有站点的登录信息和网页本地数据，未发送的草稿可能丢失。电脑上的会话不受影响。</string>
     <string name="clear">清除</string>
