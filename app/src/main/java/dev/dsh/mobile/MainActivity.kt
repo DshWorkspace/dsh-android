@@ -41,6 +41,7 @@ class MainActivity : Activity() {
         progress.visibility = if (value < 100) View.VISIBLE else View.GONE
     } }
     private var web: WebView? = null
+    private val transfers = FileTransfers(this)
     private var current: Endpoint? = null
     private var pasted: Endpoint? = null
     private var failed = false
@@ -224,7 +225,9 @@ class MainActivity : Activity() {
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(page, false)
         page.webChromeClient = attachments
-        page.webViewClient = SessionClient(checkNotNull(current), ::openExternal, ::failure) {
+        val endpoint = checkNotNull(current)
+        transfers.attach(page, endpoint)
+        page.webViewClient = SessionClient(endpoint, ::openExternal, ::failure, transfers::onNavigation) {
             if (web == it) {
                 // 只在强制刷新期间绕过缓存，后续请求沿用默认策略。
                 it.settings.cacheMode = WebSettings.LOAD_DEFAULT
@@ -246,6 +249,7 @@ class MainActivity : Activity() {
         attachments.finish(null)
         val old = web ?: return
         web = null
+        transfers.detach()
         container.removeView(old)
         old.destroy()
         progress.visibility = View.GONE
@@ -308,12 +312,14 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == FileTransfers.CREATE_FILE) transfers.onDestination(data?.data.takeIf { resultCode == RESULT_OK })
         if (requestCode == Attachments.PICK_FILE) attachments.finish(data.takeIf { resultCode == RESULT_OK })
     }
 
     override fun onDestroy() {
         confirmation?.dismiss()
         releasePage()
+        transfers.close()
         super.onDestroy()
     }
 }

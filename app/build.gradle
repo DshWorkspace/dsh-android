@@ -12,8 +12,8 @@ android {
         applicationId 'dev.dsh.mobile'
         minSdk 28
         targetSdk 36
-        versionCode 3
-        versionName '0.1.2'
+        versionCode 4
+        versionName '0.1.3'
     }
 
     def credentials = rootProject.file('.signing/password')
@@ -29,6 +29,12 @@ android {
         buildTypes.release.signingConfig signingConfigs.local
     }
 
+    buildTypes.release {
+        minifyEnabled true
+        shrinkResources true
+        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -36,5 +42,7 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.webkit:webkit:1.16.0'
+    implementation 'androidx.core:core:1.16.0'
     testImplementation 'junit:junit:4.13.2'
 }

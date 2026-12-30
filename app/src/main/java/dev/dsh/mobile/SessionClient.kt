@@ -1,5 +1,6 @@
 package dev.dsh.mobile
 
+import android.graphics.Bitmap
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -9,11 +10,12 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-/** 登录、WebSocket 和插件均由原站负责。跨站顶层跳转交由浏览器，不给页面暴露原生对象。 */
+/** 登录、WebSocket 和插件均由原站负责。跨站顶层跳转交由浏览器，不接受任意跨站跳转。 */
 class SessionClient(
     private val endpoint: Endpoint,
     private val openLink: (Uri) -> Unit,
     private val fail: (WebView, Int, Int) -> Unit,
+    private val navigated: (WebView) -> Unit,
     private val ready: (WebView) -> Unit
 ) : WebViewClient() {
     private var failed = false
@@ -24,6 +26,8 @@ class SessionClient(
         failed = true
         view.post { fail(view, message, status) }
     }
+
+    override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) = navigated(view)
 
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         if (!request.isForMainFrame) return false
